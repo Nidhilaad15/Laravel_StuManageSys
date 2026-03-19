@@ -105,22 +105,59 @@ body{
 
 <h4>School</h4>
 
-<a href="/dashboard">Dashboard</a>
-<a href="/students">Students</a>
-<a href="/courses">Courses</a>
-<a href="/teachers">Teachers</a>
-<a href="/attendances">Attendance</a>
-<a href="/exams">Exams</a>
-<a href="/reports">Reports</a>
+<!-- <a href="/dashboard">Dashboard</a>
+<p>{{ Auth::user()->role }}</p>
 
-<hr>
+@if(Auth::check() && Auth::user()->role === 'admin')
 
-<h6>Settings</h6>
+    <a href="/students">Students</a>
+    <a href="/courses">Courses</a>
+    <a href="/teachers">Teachers</a>
+    <a href="/attendances">Attendance</a>
+    <a href="/exams">Exams</a>
+    <a href="/reports">Reports</a>
 
-<a href="{{ route('student-fields.index') }}">
-Student Field Settings
-</a>
+    <hr>
 
+    <h6>Settings</h6>
+
+    <a href="{{ route('student-fields.index') }}">
+        Student Field Settings
+    </a>
+
+@elseif(Auth::check() && Auth::user()->role === 'student')
+
+    <a href="/student/students">Students</a>
+    <a href="/student/courses">Courses</a>
+    <a href="/student/exams">Exams</a>
+
+@endif -->
+ <a href="/dashboard">Dashboard</a>
+
+@if(trim(strtolower(Auth::user()->role)) == 'admin')
+
+    <a href="/students">Students</a>
+    <a href="/courses">Courses</a>
+    <a href="/teachers">Teachers</a>
+    <a href="/attendances">Attendance</a>
+    <a href="/exams">Exams</a>
+    <a href="/reports">Reports</a>
+
+    <hr>
+
+    <h6>Settings</h6>
+
+    <a href="{{ route('student-fields.index') }}">
+        Student Field Settings
+    </a>
+
+@elseif(trim(strtolower(Auth::user()->role)) == 'student')
+
+    <a href="/student/students">Students</a>
+    <a href="/student/courses">Courses</a>
+    <a href="/student/exams">Exams</a>
+
+@endif
 <!-- Logout -->
 <form method="POST" action="{{ route('logout') }}">
     @csrf

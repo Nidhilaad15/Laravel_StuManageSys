@@ -51,8 +51,8 @@
 
 <td>
 
-<a href="{{ route('questions.create',$exam->id) }}" class="btn btn-sm btn-primary">
-Questions
+<a href="{{ route('questions.index',$exam->id) }}" class="btn btn-sm btn-primary">
+    Questions
 </a>
 
 <a href="{{ route('exams.edit',$exam->id) }}"

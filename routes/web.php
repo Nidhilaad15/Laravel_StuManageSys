@@ -16,17 +16,16 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\OptionController;
 use App\Http\Controllers\StudentFieldController;
+use App\Http\Controllers\AuthController;
 
 
 // Default Route
-
 Route::get('/', function () {
     return redirect()->route('login');
 });
 
 
 // Dashboard
-
 Route::get('/dashboard', function () {
 
     $totalStudents = Student::count();
@@ -47,10 +46,18 @@ Route::get('/dashboard', function () {
 })->middleware('auth')->name('dashboard');
 
 
+// ================= COMMON ROUTES (IMPORTANT 🔥) =================
+Route::middleware(['auth'])->group(function () {
 
-// Modules
+    // 👇 MOVED HERE (admin + student both can access)
+    Route::get('questions/{exam}', [QuestionController::class,'index'])
+        ->name('questions.index');
 
-Route::middleware('auth')->group(function () {
+});
+
+
+// ================= ADMIN ROUTES =================
+Route::middleware(['auth', 'admin'])->group(function () {
 
     Route::resource('students', StudentController::class);
     Route::resource('courses', CourseController::class);
@@ -60,24 +67,18 @@ Route::middleware('auth')->group(function () {
     Route::resource('reports', ReportController::class);
     Route::resource('student-fields', StudentFieldController::class);
 
-
-    // QUESTIONS ROUTES
-
-    // View questions of an exam
-    Route::get('questions/{exam}', [QuestionController::class,'index'])
-        ->name('questions.index');
-
-    // Add question form
+    // QUESTIONS (admin only)
     Route::get('questions/create/{exam}', [QuestionController::class,'create'])
         ->name('questions.create');
 
-    // Save question
     Route::post('questions/store', [QuestionController::class,'store'])
         ->name('questions.store');
 
+        Route::get('questions/edit/{question}', [QuestionController::class, 'edit'])->name('questions.edit');
+    Route::post('questions/update/{question}', [QuestionController::class, 'update'])->name('questions.update');
+    Route::delete('questions/delete/{question}', [QuestionController::class, 'destroy'])->name('questions.delete');
 
-    // OPTIONS ROUTES 
-
+    // OPTIONS
     Route::get('options/create/{question}', [OptionController::class,'create'])
         ->name('options.create');
 
@@ -87,8 +88,41 @@ Route::middleware('auth')->group(function () {
 });
 
 
-// Authentication Routes
+// ================= STUDENT ROUTES =================
+Route::middleware(['auth', 'student'])->group(function () {
 
+    Route::get('/student/courses', [CourseController::class, 'index']);
+    Route::get('/student/exams', [ExamController::class, 'index']);
+    Route::get('/student/students', [StudentController::class, 'index']);
+
+});
+
+
+// ================= LOGIN ROUTES =================
+Route::get('/admin/login', [AuthController::class, 'showAdminLogin'])->name('admin.login');
+Route::post('/admin/login', [AuthController::class, 'adminLogin']);
+
+Route::get('/student/login', [AuthController::class, 'showStudentLogin'])->name('student.login');
+Route::post('/student/login', [AuthController::class, 'studentLogin']);
+
+
+// ================= DASHBOARDS =================
+Route::get('/admin/dashboard', function () {
+    return view('admin.dashboard');
+})->middleware(['auth','admin']);
+
+Route::get('/student/dashboard', function () {
+    return view('student.dashboard');
+})->middleware(['auth','student']);
+
+
+// ================= RESTRICTED =================
+Route::get('/restricted', function () {
+    return view('restricted');
+})->name('restricted');
+
+
+// Authentication Routes
 require __DIR__.'/auth.php';
 Auth::routes();
 

@@ -12,10 +12,21 @@ class StudentController extends Controller
 {
 
     public function index()
-    {
-        $students = Student::with('course')->get();
-        return view('students.index', compact('students'));
+{
+    // Check role
+    if (trim(strtolower(auth()->user()->role)) == 'admin') {
+        
+        // Admin → see all students
+        $students = Student::all();
+
+    } else {
+
+        // Student → see only their own data (by email)
+        $students = Student::where('email', auth()->user()->email)->get();
     }
+
+    return view('students.index', compact('students'));
+}
 
 
 
@@ -31,9 +42,9 @@ public function create()
     return view('students.create', compact('courses','fields'));
 }
 
-    public function store(Request $request)
+   public function store(Request $request)
 {
-     //valiDation
+    // Validation
     $request->validate([
         'name' => 'required',
         'email' => 'required|email',
@@ -44,8 +55,11 @@ public function create()
 
     $data = $request->all();
 
-    // Cnvrt phone array to , sprated string
+    // Convert phone array to string
     $data['phone'] = implode(',', $request->phone);
+
+    // ✅ ADD THIS LINE (VERY IMPORTANT 🔥)
+    $data['user_id'] = auth()->id();
 
     // Photo Upload
     if($request->hasFile('photo')){
