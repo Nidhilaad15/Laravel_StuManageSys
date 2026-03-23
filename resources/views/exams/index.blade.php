@@ -7,9 +7,13 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
 <h3 class="fw-bold">Exam List</h3>
 
+{{-- SHOW ADD BUTTON ONLY FOR ADMIN --}}
+@if(Auth::user()->role == 'admin')
 <a href="{{ route('exams.create') }}" class="btn btn-primary">
 + Add Exam
 </a>
+@endif
+
 </div>
 
 <div class="card shadow-sm">
@@ -51,6 +55,9 @@
 
 <td>
 
+{{-- ================= ADMIN VIEW ================= --}}
+@if(Auth::user()->role == 'admin')
+
 <a href="{{ route('questions.index',$exam->id) }}" class="btn btn-sm btn-primary">
     Questions
 </a>
@@ -74,6 +81,27 @@ Delete
 </button>
 
 </form>
+
+{{-- ================= STUDENT VIEW ================= --}}
+@else
+
+@php
+$attempted = \App\Models\Report::where('student_id', auth()->id())
+              ->where('exam_id', $exam->id)
+              ->exists();
+@endphp
+
+@if($attempted)
+    <button class="btn btn-sm btn-secondary" disabled>
+        Already Attempted
+    </button>
+@else
+    <a href="{{ route('questions.index',$exam->id) }}" class="btn btn-sm btn-success">
+        Start Exam
+    </a>
+@endif
+
+@endif
 
 </td>
 

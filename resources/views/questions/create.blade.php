@@ -18,6 +18,13 @@
 
 <input type="hidden" name="exam_id" value="{{ $exam->id }}">
 
+{{-- ✅ SHOW ERROR IF NO CORRECT ANSWER SELECTED --}}
+@if($errors->has('correct'))
+<div class="alert alert-danger">
+    {{ $errors->first('correct') }}
+</div>
+@endif
+
 <div class="mb-3">
 <label class="form-label">Question</label>
 <textarea name="question" class="form-control" rows="3" placeholder="Enter question"></textarea>

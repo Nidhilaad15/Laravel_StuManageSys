@@ -48,8 +48,12 @@ class QuestionController extends Controller
         $request->validate([
             'exam_id' => 'required',
             'question' => 'required',
-            'options' => 'required|array'
-        ]);
+            'options' => 'required|array',
+            'correct' => 'required'
+        ],
+       [
+    'correct.required' => 'Please select the correct answer'
+]);
 
         // Save Question
         $question = Question::create([
@@ -58,13 +62,14 @@ class QuestionController extends Controller
         ]);
 
         // Save Options
-        foreach($request->options as $option)
-        {
-            Option::create([
-                'question_id' => $question->id,
-                'option_text' => $option
-            ]);
-        }
+        foreach($request->options as $index => $option)
+{
+    Option::create([
+        'question_id' => $question->id,
+        'option_text' => $option,
+        'is_correct' => ($request->correct != null && $request->correct == $index) ? 1 : 0
+    ]);
+}
 
         return redirect()->route('questions.index', $request->exam_id)
                ->with('success','Question Added Successfully');

@@ -32,6 +32,15 @@ Report::create($request->all());
 return redirect()->route('reports.index');
 }
 
+public function studentReports()
+{
+    $reports = \App\Models\Report::where('student_id', auth()->id())
+                ->with('exam')
+                ->get();
+
+    return view('reports.student', compact('reports'));
+}
+
 public function edit($id)
 {
 $report = Report::find($id);

@@ -53,6 +53,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('questions/{exam}', [QuestionController::class,'index'])
         ->name('questions.index');
 
+        
+         Route::post('/exam/submit', [ExamController::class, 'submitExam'])
+        ->name('exam.submit');
+
 });
 
 
@@ -94,6 +98,8 @@ Route::middleware(['auth', 'student'])->group(function () {
     Route::get('/student/courses', [CourseController::class, 'index']);
     Route::get('/student/exams', [ExamController::class, 'index']);
     Route::get('/student/students', [StudentController::class, 'index']);
+    Route::get('/student/reports', [ReportController::class, 'studentReports'])
+    ->name('student.reports');
 
 });
 
@@ -113,7 +119,7 @@ Route::get('/admin/dashboard', function () {
 
 Route::get('/student/dashboard', function () {
     return view('student.dashboard');
-})->middleware(['auth','student']);
+})->middleware(['auth','student'])->name('student.dashboard');
 
 
 // ================= RESTRICTED =================

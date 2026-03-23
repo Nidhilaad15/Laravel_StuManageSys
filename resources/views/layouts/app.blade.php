@@ -156,7 +156,7 @@ body{
     <a href="/student/students">Students</a>
     <a href="/student/courses">Courses</a>
     <a href="/student/exams">Exams</a>
-
+    <a href="{{ route('student.reports') }}">My Reports</a>
 @endif
 <!-- Logout -->
 <form method="POST" action="{{ route('logout') }}">
@@ -170,6 +170,20 @@ body{
 
 <!-- Main Content -->
 <div class="main-content">
+
+{{-- ✅ SHOW ERROR MESSAGE --}}
+@if(session('error'))  
+<div class="alert alert-danger">  
+    {{ session('error') }}  
+</div>  
+@endif
+
+{{-- ✅ SHOW SUCCESS MESSAGE --}}
+@if(session('success'))  
+<div class="alert alert-success">  
+    {{ session('success') }}  
+</div>  
+@endif
 
 @yield('content')
 
